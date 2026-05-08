@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gravador de Voz Profissional | Studio Áudio Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0a0f1e 0%, #0c1222 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Container principal estilo estúdio */
+        .recorder-container {
+            max-width: 580px;
+            width: 100%;
+            background: rgba(18, 25, 40, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            padding: 24px 22px 32px;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        /* cabeçalho profissional */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #E0F2FE, #7AA9FF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .badge {
+            background: #1E2A3A;
+            padding: 6px 14px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #8EACD0;
+            border: 1px solid #2D3E54;
+        }
+
+        /* indicadores de áudio (VU meter) */
+        .vu-section {
+            background: #0B111E;
+            border-radius: 32px;
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            border: 1px solid #1F2A3E;
+            box-shadow: inset 0 2px 5px #00000020, 0 2px 4px #ffffff08;
+        }
+        .vu-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #6E85B0;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .vu-meter-bg {
+            background: #010101;
+            border-radius: 14px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px #00000055;
+        }
+        .vu-meter-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #f1c40f, #e67e22, #e74c3c);
+            border-radius: 14px;
+            transition: width 0.05s linear;
+        }
+        .mic-status {
+            text-align: right;
+            font-size: 0.7rem;
+            margin-top: 6px;
+            color: #80B2FF;
+        }
+
+        /* controles principais */
+        .display-time {
+            text-align: center;
+            font-size: 3.3rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 4px;
+            background: #00000055;
+            padding: 16px 12px;
+            border-radius: 48px;
+            margin: 15px 0 18px;
+            color: #D9E6FF;
+            text-shadow: 0 0 5px #0088ff40;
+            border: 1px solid #2E3A50;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0 15px;
+        }
+        .btn-circle {
+            background: #131D2C;
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            font-size: 2.2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+            transition: all 0.2s ease;
+            color: #CCE2FF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn-circle:active { transform: scale(0.96); }
+        .btn-record {
+            background: #C44536;
+            color: white;
+            box-shadow: 0 0 12px rgba(196, 69, 54, 0.5);
+        }
+        .btn-stop {
+            background: #2C3A55;
+            color: #FFB7A8;
+        }
+        .btn-play {
+            background: #1E5A4B;
+            color: #AAFFE0;
+        }
+        .save-btn {
+            background: #2A4F6E;
+            color: white;
+        }
+
+        /* painel de configurações profissionais */
+        .settings-panel {
+            background: rgba(8, 12, 22, 0.7);
+            border-radius: 40px;
+            padding: 18px 20px;
+            margin: 24px 0 16px;
+            border: 1px solid #29364F;
+        }
+        .settings-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #AAC9FF;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .setting-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        .setting-label {
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #B8D0FF;
+        }
+        select, .source-buttons {
+            background: #101826;
+            border: 1px solid #314868;
+            padding: 8px 14px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 500;
+            font-size: 0.8rem;
+            outline: none;
+            cursor: pointer;
+        }
+        .source-group {
+            display: flex;
+            gap: 10px;
+            background: #0A0F1A;
+            padding: 6px;
+            border-radius: 48px;
+        }
+        .source-option {
+            padding: 6px 20px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            background: transparent;
+            color: #90A9CF;
+            cursor: pointer;
+            transition: 0.1s;
+            font-weight: 600;
+        }
+        .source-option.active {
+            background: #2C4C8C;
+            color: white;
+            box-shadow: 0 2px 6px #00000040;
+        }
+        .ext-mic-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #0C1220;
+            padding: 5px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            color: #6EE7B7;
+        }
+
+        /* lista de gravações */
+        .recordings-list {
+            margin-top: 25px;
+            max-height: 220px;
+            overflow-y: auto;
+            border-radius: 28px;
+            background: #0A0F1C;
+            padding: 8px 6px;
+        }
+        .recording-item {
+            background: #111927;
+            margin-bottom: 10px;
+            padding: 10px 14px;
+            border-radius: 34px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #3E6B9E;
+        }
+        .rec-info {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #C7D9FF;
+        }
+        .rec-actions button {
+            background: #1F2A3C;
+            border: none;
+            margin-left: 8px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            color: #C7E2FF;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        .delete-btn { background: #4A2E2A; color: #FFA18E; }
+
+        hr {
+            border-color: #25344D;
+            margin: 12px 0;
+        }
+
+        .status-microphone {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            background: #0E1422;
+            padding: 6px 14px;
+            border-radius: 60px;
+            margin-top: 10px;
+        }
+        .green-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #2ecc71;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 4px #2ecc71;
+            margin-right: 6px;
+        }
+        button:disabled { opacity: 0.5; transform: none; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="recorder-container" id="app">
+    <div class="header">
+        <span class="title">🎙️ Studio Recorder</span>
+        <span class="badge">PRO · 24bit</span>
+    </div>
+
+    <!-- VU Meter + fonte ativa -->
+    <div class="vu-section">
+        <div class="vu-label"><span>NÍVEL DE ÁUDIO</span><span id="vuDbValue">-∞ dB</span></div>
+        <div class="vu-meter-bg"><div class="vu-meter-fill" id="vuFill"></div></div>
+        <div class="mic-status" id="micSourceName">🎤 Fonte: Interno Padrão</div>
+    </div>
+
+    <!-- Display do tempo de gravação -->
+    <div class="display-time" id="timerDisplay">00:00:00</div>
+
+    <!-- Botões principais -->
+    <div class="action-buttons">
+        <button class="btn-circle btn-record" id="recordBtn" title="Iniciar Gravação">⏺</button>
+        <button class="btn-circle btn-stop" id="stopBtn" title="Parar Gravação">⏹️</button>
+        <button class="btn-circle btn-play" id="playLastBtn" title="Reproduzir última gravação">▶️</button>
+        <button class="btn-circle save-btn" id="saveLastBtn" title="Salvar última gravação (download)">💾</button>
+    </div>
+
+    <!-- PAINEL PROFISSIONAL: todas as definições -->
+    <div class="settings-panel">
+        <div class="settings-title"><span>⚙️ CONFIGURAÇÕES DE ÁUDIO</span></div>
+
+        <!-- Seleção de dispositivo: Interno (padrão) vs Externo + detecção -->
+        <div class="setting-row">
+            <span class="setting-label">🎧 Fonte de Entrada:</span>
+            <div class="source-group" id="sourceGroup">
+                <div class="source-option" data-source="internal">🎙️ Interno</div>
+                <div class="source-option" data-source="external">🔌 Externo (se presente)</div>
+            </div>
+        </div>
+        <div id="extMicStatus" class="status-microphone" style="margin-bottom: 10px;">
+            <span><span class="green-dot"></span> Microfone externo:</span>
+            <span id="externalMicDetect">🔍 Verificando...</span>
+        </div>
+
+        <!-- Parâmetros profissionais -->
+        <div class="setting-row">
+            <span class="setting-label">🎛️ Sample Rate:</span>
+            <select id="sampleRateSelect">
+                <option value="16000">16 kHz (Voz leve)</option>
+                <option value="22050">22 kHz (Podcast)</option>
+                <option value="44100" selected>44.1 kHz (CD Qualidade)</option>
+                <option value="48000">48 kHz (Studio)</option>
+            </select>
+        </div>
+        <div class="setting-row">
+            <span class="setting-label">📀 Bitrate (kbps):</span>
+            <select id="bitrateSelect">
+                <option value="64">64 kbps (FM)</option>
+                <option value="128" selected>128 kbps (Alto)</option>
+                <option value="192">192 kbps (Excelente)</option>
+                <option value="320">320 kbps (Máximo)</option>
+            </select>
+        </div>
+        <div class="setting-row">
+            <span class="setting-label">🎚️ Ganho/Microfone:</span>
+            <input type="range" id="gainSlider" min="0" max="200" value="100" step="1" style="flex:1; background:#1E2F44; border-radius: 20px;">
+            <span id="gainValue" style="width: 40px;">100%</span>
+        </div>
+        <div class="setting-row">
+            <span class="setting-label">🔊 Eco / Monitor?</span>
+            <label style="display: flex; gap: 8px;"><input type="checkbox" id="monitorCheckbox"> Monitor (ouvir microfone)</label>
+        </div>
+    </div>
+
+    <!-- Lista de gravações salvas na memória -->
+    <div style="display: flex; justify-content: space-between; margin: 5px 5px 5px 0;">
+        <span style="color:#90aad0; font-size:0.7rem;">📁 GRAVAÇÕES RECENTES</span>
+        <button id="clearAllBtn" style="background: none; border: none; color:#C97; font-size:0.65rem; cursor:pointer;">Limpar tudo</button>
+    </div>
+    <div class="recordings-list" id="recordingsList">
+        <div style="text-align:center; padding: 20px; color:#5C6F91;">Nenhuma gravação ainda</div>
+    </div>
+    <div class="status-microphone" style="justify-content:center; margin-top:16px;">
+        <span>💡 Dica: Conecte um microfone USB/P2 e selecione "Externo" para usar dispositivo dedicado.</span>
+    </div>
+</div>
+
+<script>
+    // ------------------------- VARIÁVEIS GLOBAIS -------------------------
+    let mediaStream = null;           // stream atual para gravação ou monitor
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+    let recordingStartTime = 0;
+    let timerInterval = null;
+    let currentGainNode = null;
+    let audioContext = null;           // usado para ganho e monitor
+    let sourceNode = null;
+    let monitorDestination = null;
+    let vuMeterInterval = null;
+    let currentAnalyzer = null;
+
+    // Lista de gravações: array de objetos { blob, url, name, duration, timestamp }
+    let recordings = [];
+
+    // Dispositivo selecionado: 'internal' ou 'external'
+    let selectedSource = 'internal';
+    let externalMicAvailable = false;
+    let externalDeviceId = null;       // salvar deviceId do microfone externo se existir
+
+    // elementos DOM
+    const recordBtn = document.getElementById('recordBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const playLastBtn = document.getElementById('playLastBtn');
+    const saveLastBtn = document.getElementById('saveLastBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const vuFill = document.getElementById('vuFill');
+    const vuDbValue = document.getElementById('vuDbValue');
+    const recordingsListDiv = document.getElementById('recordingsList');
+    const sourceOptions = document.querySelectorAll('.source-option');
+    const extMicDetectSpan = document.getElementById('externalMicDetect');
+    const gainSlider = document.getElementById('gainSlider');
+    const gainValueSpan = document.getElementById('gainValue');
+    const monitorCheckbox = document.getElementById('monitorCheckbox');
+    const sampleRateSelect = document.getElementById('sampleRateSelect');
+    const bitrateSelect = document.getElementById('bitrateSelect');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const micSourceNameSpan = document.getElementById('micSourceName');
+
+    // Função auxiliar: atualizar interface ativa da fonte
+    function updateSourceUI() {
+        sourceOptions.forEach(opt => {
+            const val = opt.getAttribute('data-source');
+            if (val === selectedSource) opt.classList.add('active');
+            else opt.classList.remove('active');
+        });
+        micSourceNameSpan.innerHTML = selectedSource === 'internal' ? '🎤 Fonte: Interno (Padrão)' : (externalMicAvailable ? '🎙️ Fonte: Microfone Externo Conectado' : '⚠️ Fonte: Externo (não disponível)');
+    }
+
+    // Detecta microfones externos (dispositivos de áudio de entrada)
+    async function detectExternalMicrophones() {
+        try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const audioInputs = devices.filter(device => device.kind === 'audioinput');
+            // Verifica se existe algum além do dispositivo padrão (ou com label mostrando fone externo)
+            // Melhor: considerar qualquer microfone que não seja o "default" ou se tiver label real
+            let hasExternal = false;
+            let extDeviceId = null;
+            for (let dev of audioInputs) {
+                // Se não for o dispositivo default e tiver label não vazia ou se for USB/External
+                if (dev.deviceId !== 'default' && dev.deviceId !== 'communications') {
+                    hasExternal = true;
+                    extDeviceId = dev.deviceId;
+                    break;
+                }
+                // Além disso, se existir mais de um dispositivo "audioinput" além do mesmo
+            }
+            if (audioInputs.length > 1) {
+                // Caso tenha mais de um dispositivo e nenhum claramente externo, pegamos o segundo
+                if (!hasExternal && audioInputs.length >= 2) {
+                    hasExternal = true;
+                    extDeviceId = audioInputs[1].deviceId;
+                }
+            }
+            externalMicAvailable = hasExternal;
+            externalDeviceId = extDeviceId;
+            if (externalMicAvailable) {
+                extMicDetectSpan.innerHTML = '✅ Microfone externo detectado! Disponível para seleção.';
+                extMicDetectSpan.style.color = '#90EE90';
+            } else {
+                extMicDetectSpan.innerHTML = '❌ Nenhum microfone externo adicional detectado (apenas interno)';
+                extMicDetectSpan.style.color = '#FFAA88';
+                // se não houver externo e usuário selecionou externo, forçar interno
+                if (selectedSource === 'external') {
+                    selectedSource = 'internal';
+                    updateSourceUI();
+                }
+            }
+            updateSourceUI();
+        } catch (err) {
+            console.warn("enumeration error", err);
+            extMicDetectSpan.innerHTML = '⚠️ Permissão necessária para detectar';
+        }
+    }
+
+    // Obter constraints baseado na fonte escolhida e sample rate
+    async function getAudioConstraints() {
+        let deviceConstraints = { audio: true };
+        const sampleRate = parseInt(sampleRateSelect.value, 10);
+        if (selectedSource === 'external' && externalMicAvailable && externalDeviceId) {
+            deviceConstraints = {
+                audio: {
+                    deviceId: { exact: externalDeviceId },
+                    sampleRate: { ideal: sampleRate },
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false
+                }
+            };
+        } else if (selectedSource === 'external' && !externalMicAvailable) {
+            // fallback interno
+            deviceConstraints = { audio: true };
+        } else {
+            deviceConstraints = {
+                audio: {
+                    sampleRate: { ideal: sampleRate },
+                    echoCancellation: false,
+                    noiseSuppression: false,
+                    autoGainControl: false
+                }
+            };
+        }
+        return deviceConstraints;
+    }
+
+    // Parar qualquer stream atual, fechar contexto de áudio e parar gravação ativa
+    async function stopAllCaptureAndRecording() {
+        if (isRecording) {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+            isRecording = false;
+            if (timerInterval) clearInterval(timerInterval);
+            timerDisplay.innerText = "00:00:00";
+        }
+        if (mediaStream) {
+            mediaStream.getTracks().forEach(track => track.stop());
+            mediaStream = null;
+        }
+        if (audioContext) {
+            await audioContext.close();
+            audioContext = null;
+        }
+        if (vuMeterInterval) clearInterval(vuMeterInterval);
+        currentGainNode = null;
+        sourceNode = null;
+        currentAnalyzer = null;
+    }
+
+    // Configurar fluxo de áudio (Microfone + Processamento de ganho/monitor)
+    async function setupAudioStreamForMonitorAndRecord() {
+        await stopAllCaptureAndRecording();
+        const constraints = await getAudioConstraints();
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia(constraints);
+            mediaStream = stream;
+
+            // Criar AudioContext na taxa desejada
+            const sampleRateVal = parseInt(sampleRateSelect.value, 10);
+            audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: sampleRateVal });
+            sourceNode = audioContext.createMediaStreamSource(stream);
+            
+            // Ganho
+            currentGainNode = audioContext.createGain();
+            const gainPercent = parseInt(gainSlider.value, 10) / 100;
+            currentGainNode.gain.value = gainPercent;
+            
+            // Analyzer para VU meter
+            currentAnalyzer = audioContext.createAnalyser();
+            currentAnalyzer.fftSize = 256;
+            const dataArray = new Uint8Array(currentAnalyzer.frequencyBinCount);
+            
+            sourceNode.connect(currentGainNode);
+            currentGainNode.connect(currentAnalyzer);
+            
+            // Monitor (se ativado)
+            const monitorEnabled = monitorCheckbox.checked;
+            if (monitorEnabled) {
+                const destination = audioContext.destination;
+                currentGainNode.connect(destination);
+            } else {
+                // desconectar qualquer destino anterior
+                try { currentGainNode.disconnect(audioContext.destination); } catch(e) {}
+            }
+            
+            // Iniciar VU meter
+            if (vuMeterInterval) clearInterval(vuMeterInterval);
+            vuMeterInterval = setInterval(() => {
+                if (!currentAnalyzer) return;
+                currentAnalyzer.getByteTimeDomainData(dataArray);
+                let maxSample = 0;
+                for (let i = 0; i < dataArray.length; i++) {
+                    let v = (dataArray[i] - 128) / 128;
+                    maxSample = Math.max(maxSample, Math.abs(v));
+                }
+                let dB = -Infinity;
+                if (maxSample > 0.001) {
+                    dB = Math.max(-60, 20 * Math.log10(maxSample));
+                }
+                let percent = Math.min(100, Math.max(0, (dB + 60) / 60 * 100));
+                vuFill.style.width = percent + "%";
+                if (dB <= -60) vuDbValue.innerText = "-∞ dB";
+                else vuDbValue.innerText = Math.round(dB) + " dB";
+            }, 60);
+            
+            await audioContext.resume();
+            return stream;
+        } catch (err) {
+            console.error("Erro ao acessar microfone", err);
+            alert("Erro: Não foi possível acessar microfone. Verifique permissões e se fonte externa está disponível.");
+            return null;
+        }
+    }
+
+    // Iniciar gravação propriamente dita
+    async function startRecording() {
+        if (isRecording) return;
+        // Garantir que o stream esteja ativo com as configurações atuais (fonte, ganho, etc)
+        await stopAllCaptureAndRecording(); // para recriar com novas opções
+        const stream = await setupAudioStreamForMonitorAndRecord();
+        if (!stream) return;
+        
+        audioChunks = [];
+        const mimeType = 'audio/webm'; // melhor compatibilidade
+        const options = { mimeType: mimeType };
+        const bitrateVal = parseInt(bitrateSelect.value, 10) * 1000;
+        try {
+            mediaRecorder = new MediaRecorder(stream, { mimeType: options.mimeType, audioBitsPerSecond: bitrateVal });
+        } catch(e) {
+            mediaRecorder = new MediaRecorder(stream);
+        }
+        if (mediaRecorder.audioBitsPerSecond) mediaRecorder.audioBitsPerSecond = bitrateVal;
+        mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) audioChunks.push(event.data);
+        };
+        mediaRecorder.onstop = () => {
+            if (audioChunks.length) {
+                const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                const url = URL.createObjectURL(blob);
+                const durationSec = (Date.now() - recordingStartTime) / 1000;
+                const durationStr = formatTime(durationSec);
+                const timestamp = new Date().toLocaleTimeString();
+                const name = `gravacao_${timestamp.replace(/:/g, '-')}`;
+                recordings.unshift({ blob, url, name, duration: durationStr, timestamp, durationSec });
+                updateRecordingsList();
+                audioChunks = [];
+            }
+            isRecording = false;
+        };
+        mediaRecorder.start(100);
+        isRecording = true;
+        recordingStartTime = Date.now();
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+    }
+    
+    function stopRecording() {
+        if (mediaRecorder && isRecording && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+        }
+        if (timerInterval) clearInterval(timerInterval);
+        isRecording = false;
+        timerDisplay.innerText = "00:00:00";
+    }
+    
+    function updateTimer() {
+        if (!isRecording) return;
+        const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+        timerDisplay.innerText = formatTime(elapsed);
+    }
+    
+    function formatTime(seconds) {
+        const hrs = Math.floor(seconds / 3600);
+        const mins = Math.floor((seconds % 3600) / 60);
+        const secs = seconds % 60;
+        return `${hrs.toString().padStart(2,'0')}:${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+    
+    function updateRecordingsList() {
+        if (recordings.length === 0) {
+            recordingsListDiv.innerHTML = '<div style="text-align:center; padding: 20px; color:#5C6F91;">Nenhuma gravação ainda</div>';
+            return;
+        }
+        let html = '';
+        recordings.forEach((rec, idx) => {
+            html += `
+                <div class="recording-item">
+                    <div class="rec-info">🎵 ${rec.name}<br>⏱️ ${rec.duration}</div>
+                    <div class="rec-actions">
+                        <button class="play-rec" data-idx="${idx}">▶ Play</button>
+                        <button class="download-rec" data-idx="${idx}">⬇️ Salvar</button>
+                        <button class="delete-rec" data-idx="${idx}">🗑️</button>
+                    </div>
+                </div>
+            `;
+        });
+        recordingsListDiv.innerHTML = html;
+        document.querySelectorAll('.play-rec').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+                playRecording(idx);
+            });
+        });
+        document.querySelectorAll('.download-rec').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+                downloadRecording(idx);
+            });
+        });
+        document.querySelectorAll('.delete-rec').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+                deleteRecording(idx);
+            });
+        });
+    }
+    
+    function playRecording(index) {
+        const rec = recordings[index];
+        if (rec && rec.url) {
+            const audio = new Audio(rec.url);
+            audio.play().catch(e => alert("Erro ao reproduzir"));
+        }
+    }
+    function downloadRecording(index) {
+        const rec = recordings[index];
+        if (rec && rec.blob) {
+            const a = document.createElement('a');
+            const url = URL.createObjectURL(rec.blob);
+            a.href = url;
+            a.download = `${rec.name}.webm`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    }
+    function deleteRecording(index) {
+        const rec = recordings[index];
+        if (rec.url) URL.revokeObjectURL(rec.url);
+        recordings.splice(index, 1);
+        updateRecordingsList();
+    }
+    
+    // Salvar última gravação botão
+    function saveLastRecording() {
+        if (recordings.length > 0) downloadRecording(0);
+        else alert("Nenhuma gravação disponível.");
+    }
+    function playLastRecording() {
+        if (recordings.length > 0) playRecording(0);
+        else alert("Nada para reproduzir.");
+    }
+    function clearAll() {
+        recordings.forEach(r => { if(r.url) URL.revokeObjectURL(r.url); });
+        recordings = [];
+        updateRecordingsList();
+    }
+    
+    // Eventos e mutações de fonte e gain
+    gainSlider.addEventListener('input', () => {
+        const val = gainSlider.value;
+        gainValueSpan.innerText = val + '%';
+        if (currentGainNode) currentGainNode.gain.value = val / 100;
+    });
+    monitorCheckbox.addEventListener('change', async () => {
+        if (audioContext && currentGainNode) {
+            if (monitorCheckbox.checked) {
+                currentGainNode.connect(audioContext.destination);
+            } else {
+                try { currentGainNode.disconnect(audioContext.destination); } catch(e) {}
+            }
+        } else {
+            // recriar stream se necessário para aplicar monitoramento
+            if (mediaStream) setupAudioStreamForMonitorAndRecord();
+        }
+    });
+    async function changeSource(source) {
+        selectedSource = source;
+        if (source === 'external' && !externalMicAvailable) {
+            alert("Microfone externo não detectado! Mantendo interno.");
+            selectedSource = 'internal';
+        }
+        updateSourceUI();
+        if (!isRecording) {
+            await setupAudioStreamForMonitorAndRecord();
+        } else {
+            alert("Pare a gravação antes de trocar fonte de áudio.");
+        }
+    }
+    sourceOptions.forEach(opt => {
+        opt.addEventListener('click', () => {
+            const src = opt.getAttribute('data-source');
+            changeSource(src);
+        });
+    });
+    sampleRateSelect.addEventListener('change', async () => {
+        if (!isRecording) await setupAudioStreamForMonitorAndRecord();
+        else alert("Pare a gravação para alterar sample rate");
+    });
+    bitrateSelect.addEventListener('change', () => {});
+    recordBtn.addEventListener('click', startRecording);
+    stopBtn.addEventListener('click', stopRecording);
+    playLastBtn.addEventListener('click', playLastRecording);
+    saveLastBtn.addEventListener('click', saveLastRecording);
+    clearAllBtn.addEventListener('click', clearAll);
+    
+    // Carregamento: solicita permissão de microfone e detecta dispositivos
+    async function init() {
+        await navigator.mediaDevices.getUserMedia({ audio: true });
+        await detectExternalMicrophones();
+        await setupAudioStreamForMonitorAndRecord();
+        // ao detectar mudanças de dispositivo
+        navigator.mediaDevices.addEventListener('devicechange', () => detectExternalMicrophones());
+    }
+    init();
+</script>
+</body>
+</html>
